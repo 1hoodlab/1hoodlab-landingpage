@@ -96,10 +96,30 @@ const clashDisplay = localFont({
   display: "swap",
 });
 
+const title = "1hoodlabs | From idea to production";
+const description =
+  "1hoodlabs is a product engineering studio. We design, build and ship web, mobile, blockchain and AI products built for scale and reliability.";
+const thumbnail = { url: "/og-image.jpg", width: 1200, height: 630, alt: title };
+
 export const metadata: Metadata = {
-  title: "1hoodlabs | From idea to production",
-  description:
-    "1hoodlabs is a product engineering studio. We design, build and ship web, mobile, blockchain and AI products built for scale and reliability.",
+  // Absolute base URL required by social crawlers for preview images.
+  metadataBase: new URL("https://1hoodlabs.xyz"),
+  title,
+  description,
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "1hoodlabs",
+    title,
+    description,
+    images: [thumbnail],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [thumbnail],
+  },
 };
 
 export default function RootLayout({
