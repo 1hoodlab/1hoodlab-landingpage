@@ -1,0 +1,411 @@
+/* Landing page content styles. Scoped to .h-root so the header is unaffected. */
+.h-root {
+  --h-ink: #111111;
+  --h-ink-2: #1b1b1b;
+  --h-paper: #e6e5e1;
+  --h-text: #ececea;
+  --h-accent: #ff6a3d;
+  --h-gutter: 20px;
+  --h-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 768px) {
+  .h-root {
+    --h-gutter: 40px;
+  }
+}
+
+.h-root ::selection {
+  background: var(--h-accent);
+  color: var(--h-ink);
+}
+
+.h-root :focus-visible {
+  outline: 2px solid var(--h-accent);
+  outline-offset: 3px;
+}
+
+@layer components {
+  .h-wrap {
+    padding-inline: var(--h-gutter);
+  }
+
+  .h-section {
+    position: relative;
+    padding-block: clamp(88px, 11vw, 168px);
+  }
+
+  .h-dark {
+    background: var(--h-ink);
+    color: var(--h-text);
+    --h-solid-bg: var(--h-text);
+    --h-solid-fg: var(--h-ink);
+  }
+
+  .h-light {
+    background: var(--h-paper);
+    color: var(--h-ink);
+    --h-solid-bg: var(--h-ink);
+    --h-solid-fg: var(--h-text);
+  }
+
+  .h-label {
+    font-family: var(--font-satoshi), sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .h-title {
+    font-family: var(--font-clash-display), sans-serif;
+    font-size: clamp(2.5rem, 5.6vw, 5.75rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .h-body {
+    font-size: clamp(1rem, 1.2vw, 1.125rem);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .h-body p {
+    opacity: 0.68;
+  }
+}
+
+/* Masked word with room for descenders. */
+.h-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.06em 0.04em 0.16em;
+  margin: -0.06em -0.04em -0.16em;
+}
+
+.h-roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+.h-roll > span {
+  display: block;
+  transition: transform 450ms var(--easing);
+}
+.h-roll > span + span {
+  position: absolute;
+  inset: 0;
+  transform: translateY(105%);
+}
+:is(a, button):is(:hover, :focus-visible) .h-roll > span:first-child {
+  transform: translateY(-105%);
+}
+:is(a, button):is(:hover, :focus-visible) .h-roll > span + span {
+  transform: translateY(0);
+}
+
+.h-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 48px;
+  padding-inline: 22px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 400ms var(--easing),
+    color 400ms var(--easing);
+}
+.h-btn-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  background: currentColor;
+  transition:
+    transform 400ms var(--easing),
+    background-color 400ms var(--easing);
+}
+.h-btn:hover .h-btn-dot {
+  transform: rotate(90deg) scale(1.1);
+}
+.h-btn-frame:hover .h-btn-dot {
+  background: var(--h-accent);
+}
+.h-btn-solid {
+  border-radius: 8px;
+  background: var(--h-solid-bg);
+  color: var(--h-solid-fg);
+}
+.h-btn-solid .h-btn-dot {
+  display: none;
+}
+.h-btn-solid:hover {
+  background: var(--h-accent);
+  color: var(--h-ink);
+}
+.h-btn-arrow {
+  transition: translate 400ms var(--easing);
+}
+.h-btn:hover .h-btn-arrow {
+  translate: 4px 0;
+}
+
+/* Faint column guides. */
+.h-guides {
+  position: absolute;
+  inset: 0 var(--h-gutter);
+  pointer-events: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-right: 1px solid currentColor;
+  opacity: 0.07;
+}
+.h-guides > i {
+  border-left: 1px solid currentColor;
+}
+.h-guides-fade {
+  mask-image: linear-gradient(transparent, black 25%, black 75%, transparent);
+}
+
+.h-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Keep hero content hidden until its intro runs; fall back to visible if scripts fail. */
+@media (prefers-reduced-motion: no-preference) {
+  .h-root:not([data-ready]) [data-intro] {
+    opacity: 0;
+    animation: h-fallback 0s 3s forwards;
+  }
+}
+@keyframes h-fallback {
+  to {
+    opacity: 1;
+  }
+}
+
+.h-marquee {
+  display: flex;
+  width: max-content;
+  animation: h-marquee var(--h-speed, 30s) linear infinite;
+}
+@keyframes h-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.h-cue {
+  position: relative;
+  width: 1px;
+  height: 44px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.15);
+}
+.h-cue::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--h-accent);
+  animation: h-cue 2s var(--easing) infinite;
+}
+@keyframes h-cue {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+.h-pulse {
+  animation: h-pulse 2s ease-in-out infinite;
+}
+@keyframes h-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 6px var(--h-accent);
+  }
+  50% {
+    box-shadow: 0 0 14px var(--h-accent);
+  }
+}
+
+/* Accordion */
+@layer components {
+  .h-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 600ms var(--h-ease);
+  }
+}
+.h-collapse[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.h-collapse > div {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.h-wipe {
+  animation: h-wipe 650ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.h-wipe [data-art] {
+  animation: h-settle 900ms var(--h-ease) both;
+}
+@keyframes h-wipe {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes h-settle {
+  from {
+    transform: scale(1.08);
+  }
+}
+
+/* Artwork motion */
+.h-bob {
+  animation: h-bob 3.6s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes h-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.h-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: h-spin var(--h-speed, 24s) linear infinite;
+}
+@keyframes h-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.h-flow {
+  stroke-dasharray: 6 10;
+  animation: h-flow 1.6s linear infinite;
+}
+@keyframes h-flow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+.h-blink {
+  animation: h-blink 2.4s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes h-blink {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.h-float {
+  animation: h-float 6.6s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes h-float {
+  0%,
+  100% {
+    translate: 0 -5px;
+  }
+  50% {
+    translate: 0 5px;
+  }
+}
+
+/* Pinned layouts apply only when the matching GSAP query is active. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 640px) {
+  .h-stack {
+    position: relative;
+    display: block;
+    height: calc(100svh - 136px);
+  }
+  .h-stack-item {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--i) * 20px);
+    height: calc(100% - 60px);
+    transform-origin: 50% 0;
+    will-change: transform;
+  }
+  .h-process {
+    height: 100svh;
+    padding-block: 0;
+  }
+  .h-process-steps {
+    display: grid;
+    grid-template-columns: 1fr;
+    margin-top: 3svh;
+  }
+  .h-process-step {
+    grid-area: 1 / 1;
+    align-items: center;
+    text-align: center;
+    border: 0;
+    padding: 0;
+    transition:
+      opacity 350ms cubic-bezier(0.5, 0, 0.75, 0),
+      filter 350ms cubic-bezier(0.5, 0, 0.75, 0),
+      translate 350ms cubic-bezier(0.5, 0, 0.75, 0);
+  }
+  .h-process-step[data-active="false"] {
+    opacity: 0;
+    filter: blur(8px);
+    translate: 0 -10px;
+    pointer-events: none;
+  }
+  .h-process-step[data-active="true"] {
+    transition:
+      opacity 900ms cubic-bezier(0.33, 1, 0.68, 1) 200ms,
+      filter 900ms cubic-bezier(0.33, 1, 0.68, 1) 200ms,
+      translate 900ms cubic-bezier(0.33, 1, 0.68, 1) 200ms;
+  }
+  .h-process-title {
+    margin-top: 0;
+    font-size: clamp(2rem, 5svh, 3rem);
+    line-height: 1;
+  }
+  .h-only-flow {
+    display: none;
+  }
+}
+@media not all and (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 640px) {
+  .h-only-pinned {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h-root *,
+  .h-root *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+  }
+}
