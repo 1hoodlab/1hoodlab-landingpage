@@ -97,8 +97,9 @@ const clashDisplay = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "1hoodlab",
-  description: "Built for scale and reliability",
+  title: "1hoodlabs | From idea to production",
+  description:
+    "1hoodlabs is a product engineering studio. We design, build and ship web, mobile, blockchain and AI products built for scale and reliability.",
 };
 
 export default function RootLayout({
